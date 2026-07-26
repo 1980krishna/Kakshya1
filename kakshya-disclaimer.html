@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kakshya — Data & Security Disclaimer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-deep:#070B14; --bg-panel:#111B2E; --bg-panel-2:#16233A; --line:#24344F;
+  --text:#E7EDF5; --muted:#7C8CA8;
+  --cyan:#4FD8E0; --amber:#F5A623; --green:#33D17A; --red:#FF5C5C;
+  --font-display:'Space Grotesk',sans-serif; --font-body:'Inter',sans-serif; --font-mono:'JetBrains Mono',monospace;
+}
+* { box-sizing:border-box; }
+html,body { margin:0; padding:0; min-height:100%; background:var(--bg-deep); color:var(--text); font-family:var(--font-body); -webkit-font-smoothing:antialiased; }
+
+body {
+  min-height:100vh; display:flex; align-items:center; justify-content:center; position:relative; padding:30px 16px;
+  background-image:
+    radial-gradient(circle at 15% 10%, rgba(79,216,224,0.06), transparent 40%),
+    radial-gradient(circle at 85% 90%, rgba(245,166,35,0.05), transparent 40%);
+}
+
+.disclaimer-card {
+  position:relative; z-index:1; width:640px; max-width:calc(100vw - 32px);
+  background:rgba(17,27,46,0.92); border:1px solid var(--line); border-radius:16px;
+  backdrop-filter:blur(10px); padding:32px 34px 28px; box-shadow:0 20px 60px rgba(0,0,0,0.5);
+}
+
+.brand-block { display:flex; flex-direction:column; align-items:center; text-align:center; margin-bottom:4px; }
+.brand-icon { filter:drop-shadow(0 0 10px rgba(79,216,224,0.55)); animation:pulse 2.6s ease-in-out infinite; margin-bottom:8px; }
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.5;} }
+.brand-word { font-family:var(--font-display); font-weight:700; font-size:20px; letter-spacing:1px; display:flex; align-items:baseline; gap:8px; }
+.brand-deva { font-family:'Noto Sans Devanagari', sans-serif; font-weight:600; font-size:13px; color:var(--cyan); }
+
+.disclaimer-title { font-family:var(--font-display); font-weight:700; font-size:16px; text-align:center; margin-top:16px; letter-spacing:0.5px; }
+.disclaimer-sub { font-family:var(--font-mono); font-size:10px; color:var(--muted); text-align:center; margin-top:8px; line-height:1.6; max-width:480px; margin-left:auto; margin-right:auto; }
+
+.toggle-row { display:flex; gap:8px; margin-top:22px; }
+.toggle-btn {
+  flex:1; font-family:var(--font-display); font-weight:600; font-size:12px; letter-spacing:0.5px;
+  padding:11px 10px; border-radius:9px; cursor:pointer; text-align:center; transition:all 0.15s;
+  background:var(--bg-panel-2); border:1.5px solid var(--line); color:var(--muted);
+}
+.toggle-btn .toggle-icon { margin-right:6px; }
+.toggle-btn.real.active { background:rgba(51,209,122,0.14); border-color:var(--green); color:var(--green); }
+.toggle-btn.src.active { background:rgba(79,216,224,0.14); border-color:var(--cyan); color:var(--cyan); }
+.toggle-btn.sim.active { background:rgba(245,166,35,0.14); border-color:var(--amber); color:var(--amber); }
+.toggle-btn:hover { border-color:var(--cyan); }
+
+.content-panel {
+  margin-top:16px; background:var(--bg-panel-2); border:1px solid var(--line); border-radius:12px;
+  padding:18px 20px; max-height:340px; overflow-y:auto;
+}
+.content-panel[hidden] { display:none; }
+
+.disc-row { padding:11px 0; border-bottom:1px dashed var(--line); }
+.disc-row:last-child { border-bottom:none; }
+.disc-row-title { font-family:var(--font-mono); font-size:11px; font-weight:700; color:var(--text); margin-bottom:4px; display:flex; align-items:center; gap:7px; }
+.disc-row-title .dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+.real .disc-row-title .dot { background:var(--green); }
+.sim .disc-row-title .dot { background:var(--amber); }
+.disc-row-desc { font-family:var(--font-mono); font-size:10px; color:var(--muted); line-height:1.6; padding-left:14px; }
+.disc-row-desc code { color:var(--cyan); background:rgba(79,216,224,0.08); padding:1px 4px; border-radius:3px; }
+
+.section-label {
+  font-family:var(--font-mono); font-size:9px; letter-spacing:1.5px; color:var(--muted);
+  margin:14px 0 6px; padding-top:10px; border-top:1px solid var(--line);
+}
+.section-label:first-child { margin-top:0; padding-top:0; border-top:none; }
+
+.ack-row {
+  margin-top:16px; display:flex; align-items:flex-start; gap:9px; font-family:var(--font-mono); font-size:10px; color:var(--muted);
+}
+.ack-row input { margin-top:2px; accent-color:var(--cyan); cursor:pointer; }
+.ack-row label { cursor:pointer; line-height:1.6; }
+
+.ok-btn {
+  margin-top:18px; width:100%; font-family:var(--font-display); font-weight:600; font-size:13px; letter-spacing:1px;
+  color:var(--bg-deep); background:var(--cyan); border:none; border-radius:9px; padding:13px; cursor:pointer;
+  transition:filter 0.15s, opacity 0.15s;
+}
+.ok-btn:hover:not(:disabled) { filter:brightness(1.08); }
+.ok-btn:disabled { opacity:0.4; cursor:not-allowed; }
+
+.footer-note {
+  text-align:center; margin-top:14px; font-family:var(--font-mono); font-size:9px; color:var(--muted);
+}
+</style>
+</head>
+<body>
+
+<div class="disclaimer-card">
+  <div class="brand-block">
+    <span class="brand-icon">
+      <svg width="36" height="36" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <filter id="logoGlow" x="-150%" y="-150%" width="400%" height="400%">
+            <feGaussianBlur stdDeviation="1.6" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <ellipse cx="20" cy="20" rx="16" ry="7" transform="rotate(-22 20 20)" fill="none" stroke="#4FD8E0" stroke-width="1.6" opacity="0.9"/>
+        <circle cx="20" cy="20" r="5.5" fill="#0B1424" stroke="#4FD8E0" stroke-width="1.6"/>
+        <circle cx="20" cy="20" r="2.1" fill="#4FD8E0" opacity="0.55"/>
+        <circle cx="33.66" cy="18.81" r="2.3" fill="#F5A623" filter="url(#logoGlow)"/>
+      </svg>
+    </span>
+    <span class="brand-word">KAKSHYA<span class="brand-deva">कक्षा</span></span>
+  </div>
+
+  <div class="disclaimer-title">Data & Security Disclaimer</div>
+  <div class="disclaimer-sub">
+    Kakshya combines genuine, real-time orbital mechanics with a small number of clearly-labeled
+    simulated data points and a prototype-grade access gate. Review both before continuing.
+  </div>
+
+  <div class="toggle-row">
+    <button class="toggle-btn real active" id="toggleReal"><span class="toggle-icon">●</span>REAL DATA</button>
+    <button class="toggle-btn src" id="toggleSrc"><span class="toggle-icon">🔗</span>SOURCES</button>
+    <button class="toggle-btn sim" id="toggleSim"><span class="toggle-icon">⚠</span>SIM, SECURITY &amp; PRIVACY</button>
+  </div>
+
+  <div class="content-panel real" id="panelReal">
+    <div class="section-label">COMPUTED FROM REAL PHYSICS &amp; REAL PUBLISHED DATA</div>
+
+    <div class="disc-row">
+      <div class="disc-row-title"><span class="dot"></span>Satellite positions &amp; ground tracks</div>
+      <div class="disc-row-desc">Real SGP4 orbital propagation — the same algorithm real ground stations use — run against real, traceable TLEs for 10 real, identifiable satellites (including NASA's TDRS-5 and Vanguard 1, the oldest human-made object still in orbit).</div>
+    </div>
+    <div class="disc-row">
+      <div class="disc-row-title"><span class="dot"></span>Orbital elements</div>
+      <div class="disc-row-desc">Inclination, eccentricity, perigee/apogee, and period — derived directly from real TLEs, not estimated.</div>
+    </div>
+    <div class="disc-row">
+      <div class="disc-row-title"><span class="dot"></span>Day/night terminator &amp; Earth lighting</div>
+      <div class="disc-row-desc">A real analytic solar-position formula, verified against actual solstice/equinox declinations.</div>
+    </div>
+    <div class="disc-row">
+      <div class="disc-row-title"><span class="dot"></span>Eclipse status</div>
+      <div class="disc-row-desc">Real shadow geometry applied to real satellite and sun positions.</div>
+    </div>
+    <div class="disc-row">
+      <div class="disc-row-title"><span class="dot"></span>Ground-station azimuth / elevation / range</div>
+      <div class="disc-row-desc">Real look-angle geometry from real orbital positions to real, named ground-station coordinates.</div>
+    </div>
+    <div class="disc-row">
+      <div class="disc-row-title"><span class="dot"></span>AOS/LOS pass predictions &amp; conjunction detection</div>
+      <div class="disc-row-desc">Real forward propagation of real orbits — not scheduled or scripted.</div>
+    </div>
+    <div class="disc-row">
+      <div class="disc-row-title"><span class="dot"></span>Local time per ground station</div>
+      <div class="disc-row-desc">Real, DST-aware timezone conversion via the browser's built-in IANA database for the named presets, and a real geo-timezone lookup (sourced from the same authoritative real-world administrative boundary data professional services use) for any custom station you enter — not an estimate. Accuracy may reduce very close to remote, sparsely-populated timezone borders, per that data source's own documentation.</div>
+    </div>
+    <div class="disc-row">
+      <div class="disc-row-title"><span class="dot"></span>"Track a Satellite" (custom TLE)</div>
+      <div class="disc-row-desc">Validates and propagates any real TLE you paste in, through the same real physics as the built-in fleet.</div>
+    </div>
+    <div class="disc-row">
+      <div class="disc-row-title"><span class="dot"></span>Solar wind panel</div>
+      <div class="disc-row-desc">Attempts a real, live fetch to NOAA's public space-weather API — routed through a small server-side proxy function, added after confirming in production that NOAA's endpoint blocks direct browser requests via CORS. If it can't connect, it says so — it never substitutes fabricated numbers.</div>
+    </div>
+    <div class="disc-row">
+      <div class="disc-row-title"><span class="dot"></span>In-browser alerts (AOS, conjunctions, space weather)</div>
+      <div class="disc-row-desc">Real, edge-triggered checks against the same real orbital, conjunction, and solar wind data described above — fires an in-page toast and, if permitted, a real OS-level notification. Works only while this browser tab stays open; there's no backend behind it, so it can't reach you once the tab or browser closes.</div>
+    </div>
+    <div class="disc-row">
+      <div class="disc-row-title"><span class="dot"></span>Live TLE refresh (built-in fleet)</div>
+      <div class="disc-row-desc">Attempts a real fetch of each built-in satellite's current element set from Celestrak on load (and every 30 minutes after), replacing the otherwise-static starting data. Each live response is run through the same validation as a manually-pasted TLE before being accepted. If a fetch fails for any satellite, that one simply keeps its existing built-in data — reflected honestly in its TLE-confidence indicator rather than silently assumed fresh.</div>
+    </div>
+    <div class="disc-row">
+      <div class="disc-row-title"><span class="dot"></span>Link budget calculator</div>
+      <div class="disc-row-desc">Real free-space path loss (FSPL) physics, applied to the actual live-computed range to the selected satellite — updating every second as it moves, not a one-time snapshot. The transmit power, antenna gains, and receiver sensitivity are whatever you enter: there's no access to any real satellite's actual radio specs, so this is a real calculation for parameters you supply, not a claim about an existing communication link.</div>
+    </div>
+    <div class="disc-row">
+      <div class="disc-row-title"><span class="dot"></span>Multi station monitor</div>
+      <div class="disc-row-desc">The same real pass-prediction and live look-angle logic used elsewhere on this page, run across all 5 preset ground stations for the selected satellite simultaneously, refreshing automatically every 15 seconds while that tab is open (and stopping when you switch away, rather than computing in the background unseen).</div>
+    </div>
+    <div class="disc-row">
+      <div class="disc-row-title"><span class="dot"></span>Predict Orbit Propagation (PoP)</div>
+      <div class="disc-row-desc">Real SGP4-projected future positions for every live-tracked satellite, at several time horizons ahead — the same propagation used everywhere else in this dashboard, not a separate or simplified calculation. Satellites with a stale TLE are excluded entirely rather than given a misleading forward projection.</div>
+    </div>
+    <div class="disc-row">
+      <div class="disc-row-title"><span class="dot"></span>Ephemeris export</div>
+      <div class="disc-row-desc">A downloadable, time-stamped positional log (CSV) for the selected satellite — real SGP4 propagation at whatever interval and duration you choose, reporting both geodetic (lat/lon/altitude) and ECI Cartesian position/velocity. Same stale-TLE exclusion as PoP, for the same reason.</div>
+    </div>
+    <div class="disc-row">
+      <div class="disc-row-title"><span class="dot"></span>Satellite groups</div>
+      <div class="disc-row-desc">A named batch of satellites you provide, viewed in their own separate popup globe rather than the main dashboard one. TLEs are fetched live from Celestrak by NORAD ID (the same mechanism as Live TLE Refresh) or pasted directly — either way, validated exactly like any other TLE in this dashboard before being trusted.</div>
+    </div>
+  </div>
+
+  <div class="content-panel src" id="panelSrc" hidden>
+    <div class="section-label">WHERE THE REAL DATA ACTUALLY COMES FROM</div>
+
+    <div class="disc-row">
+      <div class="disc-row-title"><span class="dot"></span>Satellite TLEs (built-in fleet)</div>
+      <div class="disc-row-desc">Starting data: the <code>sgp4</code> Python package's own test suite (Vanguard 1, MARIO) and the <code>tle.js</code> npm package's test fixtures (GLONASS, Galileo, AMC-1, USA 134, TDRS-5, NAVSTAR-36, CALSPHERE 2, LCS 1). On load, each is also checked against Celestrak for a fresher live element set, which replaces the starting data when available — see "Live TLE refresh" under Real Data.</div>
+    </div>
+    <div class="disc-row">
+      <div class="disc-row-title"><span class="dot"></span>Satellite TLEs ("Track a Satellite")</div>
+      <div class="disc-row-desc">Celestrak (celestrak.org) — the standard, widely-used public distribution point for current NORAD element sets.</div>
+    </div>
+    <div class="disc-row">
+      <div class="disc-row-title"><span class="dot"></span>Orbit propagation algorithm</div>
+      <div class="disc-row-desc">SGP4/SDP4 — the standard model used industry-wide for TLE-based propagation, via the <code>satellite.js</code> library.</div>
+    </div>
+    <div class="disc-row">
+      <div class="disc-row-title"><span class="dot"></span>Earth's coastlines &amp; continent shapes</div>
+      <div class="disc-row-desc">A public, real-world coastline/country-boundary dataset (world.geo.json), rasterized directly into the Earth texture — not an illustration.</div>
+    </div>
+    <div class="disc-row">
+      <div class="disc-row-title"><span class="dot"></span>Sun position formula</div>
+      <div class="disc-row-desc">A standard low-precision analytic solar ephemeris formula, checked against real published solstice/equinox declination values before use.</div>
+    </div>
+    <div class="disc-row">
+      <div class="disc-row-title"><span class="dot"></span>Preset ground station timezones</div>
+      <div class="disc-row-desc">The IANA Time Zone Database (tzdata) — the same real timezone authority virtually all software relies on — via the browser's own built-in Intl API.</div>
+    </div>
+    <div class="disc-row">
+      <div class="disc-row-title"><span class="dot"></span>Custom ground station timezones</div>
+      <div class="disc-row-desc">tz-lookup, built from Evan Siroky's timezone-boundary-builder project — real administrative timezone boundary polygons, the same underlying data professional geo-timezone services use.</div>
+    </div>
+    <div class="disc-row">
+      <div class="disc-row-title"><span class="dot"></span>Solar wind</div>
+      <div class="disc-row-desc">NOAA's Space Weather Prediction Center (SWPC) real-time solar wind API (/json/rtsw/) — the specific source spacecraft can vary by reading (shown live in the panel itself, e.g. IMAP or another current L1 monitor) rather than a single fixed name, fetched server-side via a small proxy function since NOAA's endpoint doesn't permit a direct browser request.</div>
+    </div>
+    <div class="disc-row">
+      <div class="disc-row-title"><span class="dot"></span>Ground station coordinates</div>
+      <div class="disc-row-desc">Publicly documented real facility locations — Skyroot Aerospace HQ (Hyderabad), ISRO ISTRAC (Bengaluru), KSAT SvalSat (Svalbard, Norway), NASA Goddard (Maryland), and a Singapore ground station.</div>
+    </div>
+    <div class="disc-row">
+      <div class="disc-row-title"><span class="dot"></span>Satellite groups' TLE data</div>
+      <div class="disc-row-desc">Fetched live from Celestrak by NORAD ID, exactly like Live TLE Refresh and the quick-add presets — real, current element sets, not bundled or invented data.</div>
+    </div>
+    <div class="disc-row">
+      <div class="disc-row-title"><span class="dot"></span>ISRO Fleet preset (satellite groups)</div>
+      <div class="disc-row-desc">37 real Indian satellites — Earth observation, navigation, communication, and science missions — selected from a user-provided list of 43 candidates. Excludes 6 that can't be honestly tracked this way: 4 with placeholder/unconfirmed catalog numbers, and 2 not in Earth orbit at all (a lunar orbiter, and a satellite at the Sun-Earth L1 Lagrange point, where TLE-based tracking doesn't apply).</div>
+    </div>
+  </div>
+
+  <div class="content-panel sim" id="panelSim" hidden>
+    <div class="section-label">SIMULATED / ILLUSTRATIVE — CLEARLY LABELED IN THE UI</div>
+
+    <div class="disc-row">
+      <div class="disc-row-title"><span class="dot"></span>"Color by customer" fleet grouping</div>
+      <div class="disc-row-desc">Entirely fictional. These are real, identifiable satellites with no actual connection to any Skyroot customer — a banner is shown whenever this view is active.</div>
+    </div>
+    <div class="disc-row">
+      <div class="disc-row-title"><span class="dot"></span>Doppler shift's frequency example ("at 2GHz")</div>
+      <div class="disc-row-desc">The underlying range-rate is real physics; the specific carrier frequency is an assumed illustrative example, since a given real satellite's actual downlink band isn't public data.</div>
+    </div>
+
+    <div class="section-label">SECURITY — PROTOTYPE-GRADE, NOT PRODUCTION AUTHENTICATION</div>
+    <div class="disc-row">
+      <div class="disc-row-title"><span class="dot"></span>Login / Logout</div>
+      <div class="disc-row-desc">A client-side demo gate with hardcoded credentials, visible in page source to anyone who looks. Rate-limiting and auto-logout are real, working deterrents — not cryptographic security. There is no backend session; the dashboard file is directly reachable by anyone who knows its filename.</div>
+    </div>
+
+    <div class="section-label">PRIVACY — WHAT'S STORED, AND WHERE</div>
+    <div class="disc-row">
+      <div class="disc-row-title"><span class="dot"></span>Local browser storage only</div>
+      <div class="disc-row-desc">Satellites you track and satellite groups you create are saved to this browser's local storage, so they survive a page refresh. Nothing is transmitted to any server — there's no account system and no backend database behind this dashboard. This data lives only on this device, in this browser; clearing this site's browser data removes it completely.</div>
+    </div>
+    <div class="disc-row">
+      <div class="disc-row-title"><span class="dot"></span>No analytics or usage tracking</div>
+      <div class="disc-row-desc">This dashboard doesn't collect, log, or transmit any data about you, your session, or how you use it — to Kakshya's own infrastructure or anywhere else.</div>
+    </div>
+  </div>
+
+  <div class="ack-row">
+    <input type="checkbox" id="ackCheckbox" />
+    <label for="ackCheckbox">I understand the distinction between real and simulated data, that this is a prototype access gate rather than production security, and where my data is (and isn't) stored.</label>
+  </div>
+
+  <button class="ok-btn" id="okBtn" disabled>OK — CONTINUE TO DASHBOARD</button>
+
+  <div class="footer-note">Kakshya · Real-Time Orbit Intelligence · Made in India</div>
+</div>
+
+<script>
+const discPanels = {
+  real: document.getElementById("panelReal"),
+  src: document.getElementById("panelSrc"),
+  sim: document.getElementById("panelSim"),
+};
+const discToggles = {
+  real: document.getElementById("toggleReal"),
+  src: document.getElementById("toggleSrc"),
+  sim: document.getElementById("toggleSim"),
+};
+
+function showDiscPanel(key) {
+  Object.keys(discPanels).forEach((k) => {
+    discPanels[k].hidden = k !== key;
+    discToggles[k].classList.toggle("active", k === key);
+  });
+}
+Object.keys(discToggles).forEach((k) => discToggles[k].addEventListener("click", () => showDiscPanel(k)));
+
+const ackCheckbox = document.getElementById("ackCheckbox");
+const okBtn = document.getElementById("okBtn");
+ackCheckbox.addEventListener("change", () => {
+  okBtn.disabled = !ackCheckbox.checked;
+});
+
+// This page sits between login and the dashboard: kakshya-login.html
+// redirects here on a successful sign-in, and OK below proceeds to
+// kakshya-dashboard.html. Logout on the dashboard returns to the login
+// page, so a fresh sign-in naturally shows this disclaimer again each
+// session, without needing separate "has the user seen this" tracking.
+okBtn.addEventListener("click", () => {
+  if (okBtn.disabled) return;
+  window.location.href = "kakshya-dashboard.html";
+});
+</script>
+</body>
+</html>

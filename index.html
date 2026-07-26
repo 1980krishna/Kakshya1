@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kakshya — Sign In</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-deep:#070B14; --bg-panel:#111B2E; --bg-panel-2:#16233A; --line:#24344F;
+  --text:#E7EDF5; --muted:#7C8CA8;
+  --cyan:#4FD8E0; --amber:#F5A623; --green:#33D17A; --red:#FF5C5C;
+  --font-display:'Space Grotesk',sans-serif; --font-body:'Inter',sans-serif; --font-mono:'JetBrains Mono',monospace;
+}
+* { box-sizing:border-box; }
+html,body { margin:0; padding:0; height:100%; background:var(--bg-deep); color:var(--text); font-family:var(--font-body); -webkit-font-smoothing:antialiased; }
+
+body {
+  min-height:100vh; display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden;
+  background-image:
+    radial-gradient(circle at 15% 20%, rgba(79,216,224,0.06), transparent 40%),
+    radial-gradient(circle at 85% 80%, rgba(245,166,35,0.05), transparent 40%);
+}
+
+/* animated 3D starfield — genuine depth-based parallax (closer stars move
+   faster and grow larger, like flying slowly through space), via a
+   lightweight 2D canvas. Deliberately not Three.js: that's a much heavier
+   engine than a login screen needs just for a background effect. */
+#starCanvas { position:fixed; inset:0; z-index:0; display:block; }
+
+.login-card {
+  position:relative; z-index:1; width:380px; max-width:calc(100vw - 40px);
+  background:rgba(17,27,46,0.9); border:1px solid var(--line); border-radius:16px;
+  backdrop-filter:blur(10px); padding:34px 32px 30px; box-shadow:0 20px 60px rgba(0,0,0,0.5);
+}
+
+.brand-block { display:flex; flex-direction:column; align-items:center; text-align:center; margin-bottom:6px; }
+.brand-icon { filter:drop-shadow(0 0 10px rgba(79,216,224,0.55)); animation:pulse 2.6s ease-in-out infinite; margin-bottom:10px; }
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.5;} }
+.brand-word { font-family:var(--font-display); font-weight:700; font-size:26px; letter-spacing:1px; display:flex; align-items:baseline; gap:10px; }
+.brand-deva { font-family:'Noto Sans Devanagari', sans-serif; font-weight:600; font-size:17px; color:var(--cyan); }
+.brand-tagline { font-family:var(--font-mono); font-weight:700; font-size:11px; letter-spacing:0.5px; color:var(--cyan); margin-top:8px; animation:taglineBlink 1.6s ease-in-out infinite; }
+@keyframes taglineBlink { 0%,100%{opacity:1;} 50%{opacity:0.25;} }
+
+.form-block { margin-top:28px; display:flex; flex-direction:column; gap:14px; }
+.field-label { font-family:var(--font-mono); font-size:9.5px; letter-spacing:1px; color:var(--muted); margin-bottom:6px; display:block; }
+.field input, .field select {
+  width:100%; box-sizing:border-box; font-family:var(--font-mono); font-size:13px; color:var(--text);
+  background:var(--bg-panel-2); border:1px solid var(--line); border-radius:8px; padding:11px 12px;
+  outline:none; transition:border-color 0.15s;
+}
+.field input:focus, .field select:focus { border-color:var(--cyan); }
+.field select { cursor:pointer; }
+.field select option { background:var(--bg-panel-2); color:var(--text); }
+.field select.placeholder-active { color:var(--muted); }
+
+.login-btn {
+  margin-top:6px; width:100%; font-family:var(--font-display); font-weight:600; font-size:13px; letter-spacing:1px;
+  color:var(--bg-deep); background:var(--cyan); border:none; border-radius:8px; padding:13px; cursor:pointer;
+  transition:filter 0.15s;
+}
+.login-btn:hover { filter:brightness(1.08); }
+.login-btn:active { transform:translateY(1px); }
+.login-btn:disabled { opacity:0.45; cursor:not-allowed; filter:none; }
+.login-btn:disabled:active { transform:none; }
+.field input:disabled, .field select:disabled { opacity:0.45; cursor:not-allowed; }
+
+.error-msg {
+  margin-top:14px; font-family:var(--font-mono); font-size:11px; color:var(--red);
+  background:rgba(255,92,92,0.1); border:1px solid rgba(255,92,92,0.35); border-radius:8px;
+  padding:9px 12px; line-height:1.5;
+}
+
+.demo-hint {
+  margin-top:18px; font-family:var(--font-mono); font-size:9.5px; color:var(--muted); text-align:center; line-height:1.6;
+  padding-top:14px; border-top:1px dashed var(--line);
+}
+.demo-hint b { color:var(--cyan); }
+
+.footer-note {
+  position:relative; z-index:1; margin-top:18px; font-family:var(--font-mono); font-size:9px; color:var(--muted);
+  text-align:center; max-width:380px;
+}
+.wrap-outer { display:flex; flex-direction:column; align-items:center; }
+</style>
+</head>
+<body>
+<canvas id="starCanvas"></canvas>
+
+<div class="wrap-outer">
+<div class="login-card">
+  <div class="brand-block">
+    <span class="brand-icon">
+      <svg width="46" height="46" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <filter id="logoGlow" x="-150%" y="-150%" width="400%" height="400%">
+            <feGaussianBlur stdDeviation="1.6" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <ellipse cx="20" cy="20" rx="16" ry="7" transform="rotate(-22 20 20)" fill="none" stroke="#4FD8E0" stroke-width="1.6" opacity="0.9"/>
+        <circle cx="20" cy="20" r="5.5" fill="#0B1424" stroke="#4FD8E0" stroke-width="1.6"/>
+        <circle cx="20" cy="20" r="2.1" fill="#4FD8E0" opacity="0.55"/>
+        <circle cx="33.66" cy="18.81" r="2.3" fill="#F5A623" filter="url(#logoGlow)"/>
+      </svg>
+    </span>
+    <span class="brand-word">KAKSHYA<span class="brand-deva">कक्षा</span></span>
+    <div class="brand-tagline">Where Orbit Begins.</div>
+  </div>
+
+  <div class="form-block">
+    <div class="field">
+      <label class="field-label" for="loginId">LOGIN ID</label>
+      <input type="text" id="loginId" value="user1" autocomplete="username" />
+    </div>
+    <div class="field">
+      <label class="field-label" for="password">PASSWORD</label>
+      <input type="password" id="password" value="test1" autocomplete="current-password" />
+    </div>
+    <div class="field">
+      <label class="field-label" for="country">COUNTRY</label>
+      <select id="country" class="placeholder-active">
+        <option value="" disabled selected>Select your country</option>
+        <option value="Afghanistan">Afghanistan</option>
+          <option value="Albania">Albania</option>
+          <option value="Algeria">Algeria</option>
+          <option value="Andorra">Andorra</option>
+          <option value="Angola">Angola</option>
+          <option value="Antigua and Barbuda">Antigua and Barbuda</option>
+          <option value="Argentina">Argentina</option>
+          <option value="Armenia">Armenia</option>
+          <option value="Australia">Australia</option>
+          <option value="Austria">Austria</option>
+          <option value="Azerbaijan">Azerbaijan</option>
+          <option value="Bahamas">Bahamas</option>
+          <option value="Bahrain">Bahrain</option>
+          <option value="Bangladesh">Bangladesh</option>
+          <option value="Barbados">Barbados</option>
+          <option value="Belarus">Belarus</option>
+          <option value="Belgium">Belgium</option>
+          <option value="Belize">Belize</option>
+          <option value="Benin">Benin</option>
+          <option value="Bhutan">Bhutan</option>
+          <option value="Bolivia">Bolivia</option>
+          <option value="Bosnia and Herzegovina">Bosnia and Herzegovina</option>
+          <option value="Botswana">Botswana</option>
+          <option value="Brazil">Brazil</option>
+          <option value="Brunei">Brunei</option>
+          <option value="Bulgaria">Bulgaria</option>
+          <option value="Burkina Faso">Burkina Faso</option>
+          <option value="Burundi">Burundi</option>
+          <option value="Cabo Verde">Cabo Verde</option>
+          <option value="Cambodia">Cambodia</option>
+          <option value="Cameroon">Cameroon</option>
+          <option value="Canada">Canada</option>
+          <option value="Central African Republic">Central African Republic</option>
+          <option value="Chad">Chad</option>
+          <option value="Chile">Chile</option>
+          <option value="China">China</option>
+          <option value="Colombia">Colombia</option>
+          <option value="Comoros">Comoros</option>
+          <option value="Congo (Congo-Brazzaville)">Congo (Congo-Brazzaville)</option>
+          <option value="Costa Rica">Costa Rica</option>
+          <option value="Croatia">Croatia</option>
+          <option value="Cuba">Cuba</option>
+          <option value="Cyprus">Cyprus</option>
+          <option value="Czechia">Czechia</option>
+          <option value="Democratic Republic of the Congo">Democratic Republic of the Congo</option>
+          <option value="Denmark">Denmark</option>
+          <option value="Djibouti">Djibouti</option>
+          <option value="Dominica">Dominica</option>
+          <option value="Dominican Republic">Dominican Republic</option>
+          <option value="Ecuador">Ecuador</option>
+          <option value="Egypt">Egypt</option>
+          <option value="El Salvador">El Salvador</option>
+          <option value="Equatorial Guinea">Equatorial Guinea</option>
+          <option value="Eritrea">Eritrea</option>
+          <option value="Estonia">Estonia</option>
+          <option value="Eswatini">Eswatini</option>
+          <option value="Ethiopia">Ethiopia</option>
+          <option value="Fiji">Fiji</option>
+          <option value="Finland">Finland</option>
+          <option value="France">France</option>
+          <option value="Gabon">Gabon</option>
+          <option value="Gambia">Gambia</option>
+          <option value="Georgia">Georgia</option>
+          <option value="Germany">Germany</option>
+          <option value="Ghana">Ghana</option>
+          <option value="Greece">Greece</option>
+          <option value="Grenada">Grenada</option>
+          <option value="Guatemala">Guatemala</option>
+          <option value="Guinea">Guinea</option>
+          <option value="Guinea-Bissau">Guinea-Bissau</option>
+          <option value="Guyana">Guyana</option>
+          <option value="Haiti">Haiti</option>
+          <option value="Honduras">Honduras</option>
+          <option value="Hungary">Hungary</option>
+          <option value="Iceland">Iceland</option>
+          <option value="India">India</option>
+          <option value="Indonesia">Indonesia</option>
+          <option value="Iran">Iran</option>
+          <option value="Iraq">Iraq</option>
+          <option value="Ireland">Ireland</option>
+          <option value="Israel">Israel</option>
+          <option value="Italy">Italy</option>
+          <option value="Ivory Coast">Ivory Coast</option>
+          <option value="Jamaica">Jamaica</option>
+          <option value="Japan">Japan</option>
+          <option value="Jordan">Jordan</option>
+          <option value="Kazakhstan">Kazakhstan</option>
+          <option value="Kenya">Kenya</option>
+          <option value="Kiribati">Kiribati</option>
+          <option value="Kosovo">Kosovo</option>
+          <option value="Kuwait">Kuwait</option>
+          <option value="Kyrgyzstan">Kyrgyzstan</option>
+          <option value="Laos">Laos</option>
+          <option value="Latvia">Latvia</option>
+          <option value="Lebanon">Lebanon</option>
+          <option value="Lesotho">Lesotho</option>
+          <option value="Liberia">Liberia</option>
+          <option value="Libya">Libya</option>
+          <option value="Liechtenstein">Liechtenstein</option>
+          <option value="Lithuania">Lithuania</option>
+          <option value="Luxembourg">Luxembourg</option>
+          <option value="Madagascar">Madagascar</option>
+          <option value="Malawi">Malawi</option>
+          <option value="Malaysia">Malaysia</option>
+          <option value="Maldives">Maldives</option>
+          <option value="Mali">Mali</option>
+          <option value="Malta">Malta</option>
+          <option value="Marshall Islands">Marshall Islands</option>
+          <option value="Mauritania">Mauritania</option>
+          <option value="Mauritius">Mauritius</option>
+          <option value="Mexico">Mexico</option>
+          <option value="Micronesia">Micronesia</option>
+          <option value="Moldova">Moldova</option>
+          <option value="Monaco">Monaco</option>
+          <option value="Mongolia">Mongolia</option>
+          <option value="Montenegro">Montenegro</option>
+          <option value="Morocco">Morocco</option>
+          <option value="Mozambique">Mozambique</option>
+          <option value="Myanmar">Myanmar</option>
+          <option value="Namibia">Namibia</option>
+          <option value="Nauru">Nauru</option>
+          <option value="Nepal">Nepal</option>
+          <option value="Netherlands">Netherlands</option>
+          <option value="New Zealand">New Zealand</option>
+          <option value="Nicaragua">Nicaragua</option>
+          <option value="Niger">Niger</option>
+          <option value="Nigeria">Nigeria</option>
+          <option value="North Korea">North Korea</option>
+          <option value="North Macedonia">North Macedonia</option>
+          <option value="Norway">Norway</option>
+          <option value="Oman">Oman</option>
+          <option value="Pakistan">Pakistan</option>
+          <option value="Palau">Palau</option>
+          <option value="Palestine">Palestine</option>
+          <option value="Panama">Panama</option>
+          <option value="Papua New Guinea">Papua New Guinea</option>
+          <option value="Paraguay">Paraguay</option>
+          <option value="Peru">Peru</option>
+          <option value="Philippines">Philippines</option>
+          <option value="Poland">Poland</option>
+          <option value="Portugal">Portugal</option>
+          <option value="Qatar">Qatar</option>
+          <option value="Romania">Romania</option>
+          <option value="Russia">Russia</option>
+          <option value="Rwanda">Rwanda</option>
+          <option value="Saint Kitts and Nevis">Saint Kitts and Nevis</option>
+          <option value="Saint Lucia">Saint Lucia</option>
+          <option value="Saint Vincent and the Grenadines">Saint Vincent and the Grenadines</option>
+          <option value="Samoa">Samoa</option>
+          <option value="San Marino">San Marino</option>
+          <option value="Sao Tome and Principe">Sao Tome and Principe</option>
+          <option value="Saudi Arabia">Saudi Arabia</option>
+          <option value="Senegal">Senegal</option>
+          <option value="Serbia">Serbia</option>
+          <option value="Seychelles">Seychelles</option>
+          <option value="Sierra Leone">Sierra Leone</option>
+          <option value="Singapore">Singapore</option>
+          <option value="Slovakia">Slovakia</option>
+          <option value="Slovenia">Slovenia</option>
+          <option value="Solomon Islands">Solomon Islands</option>
+          <option value="Somalia">Somalia</option>
+          <option value="South Africa">South Africa</option>
+          <option value="South Korea">South Korea</option>
+          <option value="South Sudan">South Sudan</option>
+          <option value="Spain">Spain</option>
+          <option value="Sri Lanka">Sri Lanka</option>
+          <option value="Sudan">Sudan</option>
+          <option value="Suriname">Suriname</option>
+          <option value="Sweden">Sweden</option>
+          <option value="Switzerland">Switzerland</option>
+          <option value="Syria">Syria</option>
+          <option value="Taiwan">Taiwan</option>
+          <option value="Tajikistan">Tajikistan</option>
+          <option value="Tanzania">Tanzania</option>
+          <option value="Thailand">Thailand</option>
+          <option value="Timor-Leste">Timor-Leste</option>
+          <option value="Togo">Togo</option>
+          <option value="Tonga">Tonga</option>
+          <option value="Trinidad and Tobago">Trinidad and Tobago</option>
+          <option value="Tunisia">Tunisia</option>
+          <option value="Turkey">Turkey</option>
+          <option value="Turkmenistan">Turkmenistan</option>
+          <option value="Tuvalu">Tuvalu</option>
+          <option value="Uganda">Uganda</option>
+          <option value="Ukraine">Ukraine</option>
+          <option value="United Arab Emirates">United Arab Emirates</option>
+          <option value="United Kingdom">United Kingdom</option>
+          <option value="United States">United States</option>
+          <option value="Uruguay">Uruguay</option>
+          <option value="Uzbekistan">Uzbekistan</option>
+          <option value="Vanuatu">Vanuatu</option>
+          <option value="Vatican City">Vatican City</option>
+          <option value="Venezuela">Venezuela</option>
+          <option value="Vietnam">Vietnam</option>
+          <option value="Yemen">Yemen</option>
+          <option value="Zambia">Zambia</option>
+          <option value="Zimbabwe">Zimbabwe</option>
+      </select>
+    </div>
+    <button class="login-btn" id="loginBtn">LOGIN</button>
+    <div class="error-msg" id="errorMsg" hidden></div>
+  </div>
+
+  <div class="demo-hint">
+    Demo credentials pre-filled — <b>user1</b> / <b>test1</b>.<br/>
+    This is a prototype access gate, not production authentication.
+  </div>
+</div>
+
+<div class="footer-note">Kakshya · Real-Time Orbit Intelligence · Made in India</div>
+</div>
+
+<script>
+// ---------------------------------------------------------------------------
+// Animated 3D starfield — real depth-based parallax, not a static pattern.
+// Each star has a z (depth); every frame it moves toward the viewer, so
+// nearer stars travel faster and render larger/brighter than distant ones
+// (classic perspective-projection starfield math), then respawns far away
+// once it passes the camera. Deliberately slow (SPEED below) for a calm,
+// ambient drift befitting an aerospace product, not a sci-fi warp-speed
+// intro.
+// ---------------------------------------------------------------------------
+(function () {
+  const canvas = document.getElementById("starCanvas");
+  const ctx = canvas.getContext("2d");
+  let w, h, cx, cy;
+
+  function resize() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+    cx = w / 2;
+    cy = h / 2;
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  const STAR_COUNT = 260;
+  const SPEED = 0.35;
+  const COLORS = ["231,237,245", "124,140,168", "79,216,224"]; // text, muted, cyan — matches the dashboard's own palette
+
+  function spawnStar(farAway) {
+    return {
+      x: (Math.random() - 0.5) * w * 1.6,
+      y: (Math.random() - 0.5) * h * 1.6,
+      z: farAway ? w : Math.random() * w,
+      color: COLORS[Math.floor(Math.random() * COLORS.length)],
+    };
+  }
+
+  const stars = Array.from({ length: STAR_COUNT }, () => spawnStar(false));
+
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+
+    for (const star of stars) {
+      star.z -= SPEED;
+      if (star.z <= 1) Object.assign(star, spawnStar(true));
+
+      const scale = 200 / star.z;
+      const sx = cx + star.x * scale;
+      const sy = cy + star.y * scale;
+
+      if (sx < 0 || sx > w || sy < 0 || sy > h) { Object.assign(star, spawnStar(true)); continue; }
+
+      const depthFrac = 1 - star.z / w; // 0 = far, 1 = near
+      const size = Math.max(0.3, depthFrac * 2.0);
+      const opacity = Math.min(0.9, depthFrac * 1.1 + 0.08);
+
+      ctx.beginPath();
+      ctx.fillStyle = `rgba(${star.color},${opacity})`;
+      ctx.arc(sx, sy, size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+</script>
+
+<script>
+const countrySelect = document.getElementById("country");
+countrySelect.addEventListener("change", () => {
+  countrySelect.classList.toggle("placeholder-active", countrySelect.value === "");
+});
+
+function showError(msg) {
+  const el = document.getElementById("errorMsg");
+  el.textContent = "✖ " + msg;
+  el.hidden = false;
+}
+
+function hideError() {
+  document.getElementById("errorMsg").hidden = true;
+}
+
+// ---------------------------------------------------------------------------
+// Rate limiting — 5 failed attempts locks the form for 60 seconds. Stored in
+// localStorage (not sessionStorage) specifically so it survives a page
+// reload or a closed-and-reopened tab, not just a refresh — a determined
+// person could still clear their own browser storage to reset it, which is
+// the same honest limit that applies to any client-side-only check: this
+// deters casual brute-forcing, it isn't real security (see the dashboard's
+// own login-security notes for that distinction).
+// ---------------------------------------------------------------------------
+const MAX_ATTEMPTS = 5;
+const LOCKOUT_MS = 60000;
+let lockoutTimerInterval = null;
+
+function getLockoutState() {
+  let attempts = 0, lockoutUntil = 0;
+  try {
+    attempts = parseInt(localStorage.getItem("kakshya_login_attempts") || "0", 10);
+    lockoutUntil = parseInt(localStorage.getItem("kakshya_lockout_until") || "0", 10);
+  } catch (e) { /* localStorage unavailable — rate limiting silently disabled, login still works normally */ }
+  return { attempts: isFinite(attempts) ? attempts : 0, lockoutUntil: isFinite(lockoutUntil) ? lockoutUntil : 0 };
+}
+
+function setLockoutState(attempts, lockoutUntil) {
+  try {
+    localStorage.setItem("kakshya_login_attempts", String(attempts));
+    localStorage.setItem("kakshya_lockout_until", String(lockoutUntil));
+  } catch (e) { /* non-fatal */ }
+}
+
+function clearLockoutState() {
+  try {
+    localStorage.removeItem("kakshya_login_attempts");
+    localStorage.removeItem("kakshya_lockout_until");
+  } catch (e) { /* non-fatal */ }
+}
+
+function setFormDisabled(disabled) {
+  document.getElementById("loginBtn").disabled = disabled;
+  document.getElementById("loginId").disabled = disabled;
+  document.getElementById("password").disabled = disabled;
+  document.getElementById("country").disabled = disabled;
+}
+
+// Returns true if currently locked out (and updates the UI accordingly).
+function checkAndDisplayLockout() {
+  const { lockoutUntil } = getLockoutState();
+  const remainingMs = lockoutUntil - Date.now();
+
+  if (remainingMs <= 0) {
+    if (lockoutTimerInterval) { clearInterval(lockoutTimerInterval); lockoutTimerInterval = null; }
+    setFormDisabled(false);
+    return false;
+  }
+
+  setFormDisabled(true);
+  showError(`Too many failed attempts. Try again in ${Math.ceil(remainingMs / 1000)}s.`);
+  if (!lockoutTimerInterval) {
+    lockoutTimerInterval = setInterval(() => {
+      const stillLocked = checkAndDisplayLockout();
+      if (!stillLocked) hideError();
+    }, 1000);
+  }
+  return true;
+}
+
+function attemptLogin() {
+  hideError();
+  if (checkAndDisplayLockout()) return; // still locked out — ignore the click entirely
+
+  const loginId = document.getElementById("loginId").value.trim();
+  const password = document.getElementById("password").value;
+  const country = document.getElementById("country").value;
+
+  if (loginId !== "user1" || password !== "test1") {
+    const { attempts } = getLockoutState();
+    const newAttempts = attempts + 1;
+    if (newAttempts >= MAX_ATTEMPTS) {
+      setLockoutState(0, Date.now() + LOCKOUT_MS);
+      checkAndDisplayLockout();
+    } else {
+      setLockoutState(newAttempts, 0);
+      const remaining = MAX_ATTEMPTS - newAttempts;
+      showError(`Invalid Login ID or Password. ${remaining} attempt${remaining === 1 ? "" : "s"} remaining before a 60s lockout.`);
+    }
+    return;
+  }
+  if (!country) {
+    showError("Please select your country before continuing.");
+    return;
+  }
+
+  // In a real deployment this is where a backend session/token would be
+  // established. This prototype has no backend, so "login" just gates
+  // access to the disclaimer page (and, after that, the dashboard) sitting
+  // next to this file. Every fresh login goes through the disclaimer again
+  // — logout returns here, so re-signing in naturally shows it once per
+  // session rather than needing separate "have they seen it" tracking.
+  clearLockoutState(); // successful login resets the attempt counter
+  try {
+    sessionStorage.setItem("kakshya_country", country);
+  } catch (e) { /* sessionStorage unavailable (e.g. some sandboxed contexts) — non-fatal, login still proceeds */ }
+
+  window.location.href = "kakshya-disclaimer.html";
+}
+
+document.getElementById("loginBtn").addEventListener("click", attemptLogin);
+document.getElementById("password").addEventListener("keydown", (e) => { if (e.key === "Enter") attemptLogin(); });
+document.getElementById("loginId").addEventListener("keydown", (e) => { if (e.key === "Enter") attemptLogin(); });
+
+checkAndDisplayLockout(); // in case the page was reloaded mid-lockout
+</script>
+</body>
+</html>
